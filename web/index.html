@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="أخبرني – منظومة تنبيه وتحضير ركاب حافلات السفر بين المدن">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="أخبرني">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>أخبرني – Tell Me</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <!-- Audio Chime & Vibration Generator for Web Alerts -->
+  <script>
+    window.playTellMeChime = function(isUrgent) {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(isUrgent ? [300, 120, 300, 120, 450] : [200]);
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') { ctx.resume(); }
+          const now = ctx.currentTime;
+          
+          // Pleasant two-tone chime (or urgent double chime)
+          const playTone = function(startOffset, f1, f2, dur) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f1, now + startOffset);
+            osc.frequency.exponentialRampToValueAtTime(f2, now + startOffset + 0.15);
+            gain.gain.setValueAtTime(0.4, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + dur);
+          };
+
+          playTone(0, isUrgent ? 987.77 : 880, isUrgent ? 1318.51 : 1174.66, isUrgent ? 0.45 : 0.45);
+          if (isUrgent) {
+            playTone(0.32, 1046.5, 1396.91, 0.5);
+          }
+        }
+      } catch(e) {
+        console.warn('Audio chime error', e);
+      }
+    };
+  </script>
+
+  <!-- Clear any stale Flutter service worker so live updates load immediately -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        for (var i = 0; i < regs.length; i++) {
+          regs[i].unregister();
+        }
+      });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
